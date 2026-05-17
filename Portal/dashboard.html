@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="public/css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>User Page - Barangay Health Record Portal</title>
+    <style>
+        /* Navigation Bar Styles */
+        .user-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(135deg, #0047AB 0%, #003580 100%);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            padding: 0;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+
+        .nav-brand i {
+            font-size: 1.5em;
+        }
+
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.3);
+            border-bottom: 3px solid #4facfe;
+        }
+
+        .nav-link.logout {
+            background: #c0392b;
+            margin-left: 10px;
+        }
+
+        .nav-link.logout:hover {
+            background: #a93226;
+        }
+
+        body {
+            padding-top: 70px;
+        }
+
+        @media (max-width: 768px) {
+            .nav-menu {
+                gap: 5px;
+            }
+
+            .nav-link span {
+                display: none;
+            }
+
+            .nav-link {
+                padding: 10px 12px;
+            }
+
+            .nav-link.logout span {
+                display: inline;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="user-nav">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-hospital"></i>
+                <span>Health Portal</span>
+            </div>
+            <ul class="nav-menu">
+                <li>
+                    <a href="dashboard.html" class="nav-link active">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="user_benefits.php" class="nav-link">
+                        <i class="fas fa-gift"></i>
+                        <span>Health Benefits</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="health_records.php" class="nav-link">
+                        <i class="fas fa-file-medical"></i>
+                        <span>Health Records</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="backend/auth/user_logout.php" class="nav-link logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Old Header (Optional - can be hidden) -->
+    <header style="display: none;">
+        <div class="header-left">
+            <i class="fas fa-hospital"></i>
+            <div>
+                <h1>Health Portal</h1>
+                <p>User Dashboard</p>
+            </div>
+        </div>
+        <div class="header-right">
+            <button class="menu-toggle-btn" id="menu-toggle" title="Open Menu">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <a href="login.html" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i>
+                Logout
+            </a>
+        </div>
+    </header>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <button class="sidebar-close" id="sidebar-close" title="Close Menu">
+            <i class="fas fa-times"></i>
+        </button>
+        <nav>
+            <ul class="sidebar-nav">
+                <li>
+                    <a href="#settings" class="nav-link">
+                        <i class="fas fa-cog"></i>
+                        <span>Settings</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Main Dashboard Container -->
+    <div class="dashboard-container">
+        <!-- Loading State -->
+        <div id="loading-state" class="loading">
+            <i class="fas fa-spinner"></i>
+            <p>Loading your profile...</p>
+        </div>
+
+        <!-- Error State -->
+        <div id="error-state" style="display: none;">
+            <div class="error-message">
+                <i class="fas fa-exclamation-circle"></i>
+                <span id="error-message-text"></span>
+            </div>
+        </div>
+
+        <!-- Welcome Section -->
+        <div id="welcome-section" style="display: none;">
+            <div class="welcome-section">
+                <h2>Welcome back, <span id="welcome-name"></span>! 👋</h2>
+                <p>Here's your profile information and account details.</p>
+            </div>
+
+            <!-- Profile Cards Grid -->
+            <div class="profile-grid">
+                <!-- Main Profile Card -->
+                <div class="profile-card-main">
+                    <div class="profile-avatar" id="profile-avatar-container">
+                        <img id="profile-avatar-img" src="public/images/default-avatar.png" alt="Profile Photo" style="display:none;" />
+                        <i class="fas fa-user" id="profile-avatar-icon"></i>
+                    </div>
+                    <h3 id="profile-name">---</h3>
+                    <div class="user-type-badge" id="profile-type-badge"></div>
+                    <div class="status-badge">
+                        <i class="fas fa-check-circle"></i>
+                        <span id="profile-status">Active</span>
+                    </div>
+
+                    <form id="profile-picture-form" enctype="multipart/form-data" style="margin-top:15px;">
+                        <input type="file" id="profile-picture-input" name="profile_picture" accept="image/png,image/jpeg,image/jpg" style="display:none;" />
+                        <button type="button" class="appointment-btn" id="upload-picture-btn" style="font-size:14px; padding:8px 16px;">Upload/Change Profile Picture</button>
+                        <span id="upload-status" style="display:block; margin-top:10px; font-size:12px; color:#666;"></span>
+                    </form>
+                </div>
+
+                <!-- Email Card -->
+                <div class="info-card">
+                    <div class="info-card-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="info-card-content">
+                        <h4>Email Address</h4>
+                        <p id="profile-email">---</p>
+                    </div>
+                </div>
+
+                <!-- Phone Card -->
+                <div class="info-card">
+                    <div class="info-card-icon">
+                        <i class="fas fa-phone"></i>
+                    </div>
+                    <div class="info-card-content">
+                        <h4>Phone Number</h4>
+                        <p id="profile-phone">---</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Features Navigation Bar -->
+            <div class="features-nav">
+                <div class="features-container">
+                    <a href="#appointments" class="feature-item" id="feature-appointments">
+                        <i class="fas fa-syringe"></i>
+                        <span>Vaccine Appointments</span>
+                    </a>
+                    <a href="health_records.php" class="feature-item" id="feature-records">
+                        <i class="fas fa-file-medical"></i>
+                        <span>Medical Records</span>
+                    </a>
+                    <a href="#reports" class="feature-item" id="feature-reports">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Health Reports</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="public/js/dashboard.js"></script>
+</body>
+</html>
